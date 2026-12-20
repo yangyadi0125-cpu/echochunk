@@ -17,24 +17,38 @@
       --text: #1c1c1e;
       --sub: #6c757d;
       --danger: #d9534f;
-      --success: #2e8b57;
       --radius: 16px;
       --safe-top: env(safe-area-inset-top, 44px);
       --safe-bottom: env(safe-area-inset-bottom, 20px);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+    }
     body {
       margin: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(80px + var(--safe-bottom));
+      padding-bottom: calc(108px + var(--safe-bottom));
     }
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255,255,255,0.88);
+      width: 100%;
+      background: rgba(255,255,255,0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       padding: calc(10px + var(--safe-top)) 16px 10px;
@@ -43,7 +57,12 @@
       justify-content: space-between;
       align-items: center;
     }
-    header h1 { font-size: 18px; margin: 0; font-weight: 700; color: var(--primary); }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      font-weight: 700;
+      color: var(--primary);
+    }
     .badge {
       background: var(--primary-light);
       color: var(--primary);
@@ -51,17 +70,18 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
     }
     .hero {
       margin: 14px 16px;
-      padding: 18px;
+      padding: 16px;
       border-radius: var(--radius);
       background: linear-gradient(135deg, #5b7c99, #7fa1bd);
       color: #fff;
-      box-shadow: 0 8px 20px rgba(91,124,153,0.25);
+      box-shadow: 0 8px 20px rgba(91,124,153,0.22);
     }
-    .hero h2 { margin: 0 0 6px; font-size: 20px; }
-    .hero p { margin: 0; font-size: 13px; opacity: 0.92; line-height: 1.5; }
+    .hero h2 { margin: 0 0 6px; font-size: 19px; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.94; line-height: 1.5; }
 
     .section-title {
       margin: 18px 16px 8px;
@@ -73,9 +93,10 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       padding: 0 16px;
+      width: 100%;
     }
     .scene-card {
       background: var(--card);
@@ -85,12 +106,48 @@
       border: 1px solid rgba(0,0,0,0.03);
       cursor: pointer;
       transition: transform 0.1s;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .scene-card:active { transform: scale(0.97); }
-    .scene-card .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .scene-card:active { transform: scale(0.98); }
+    .scene-card .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
     .scene-card .title { font-size: 15px; font-weight: 700; }
-    .scene-card .count { font-size: 11px; color: var(--sub); background: #f0f2f5; padding: 2px 6px; border-radius: 8px; }
-    .scene-card .desc { font-size: 12px; color: var(--sub); line-height: 1.4; }
+    .scene-card .count {
+      font-size: 11px;
+      color: var(--sub);
+      background: #f0f2f5;
+      padding: 2px 6px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .scene-card .desc {
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .scene-card .example {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #7b8794;
+      font-style: italic;
+      line-height: 1.35;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
     .card {
       background: var(--card);
@@ -98,15 +155,26 @@
       padding: 16px;
       border-radius: var(--radius);
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
     }
     .chunk-item {
       border-bottom: 1px solid #f0f0f0;
       padding: 12px 0;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .chunk-item:last-child { border-bottom: none; }
-    .chunk-en { font-size: 16px; font-weight: 700; color: var(--text); }
-    .chunk-cn { font-size: 13px; color: var(--sub); margin-top: 2px; }
-    .chunk-scene { font-size: 12px; color: var(--primary); background: var(--primary-light); display: inline-block; padding: 2px 8px; border-radius: 6px; margin-top: 6px; }
+    .chunk-en { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .chunk-cn { font-size: 13px; color: var(--sub); margin-top: 3px; line-height: 1.4; }
+    .chunk-scene {
+      font-size: 12px;
+      color: var(--primary);
+      background: var(--primary-light);
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
     .btn {
       border: none;
       background: var(--primary);
@@ -122,11 +190,12 @@
       background: var(--primary-light);
       color: var(--primary);
     }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
     .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
-    textarea, input {
+    textarea, input, select {
       width: 100%;
+      max-width: 100%;
       border: 1px solid #e1e5ea;
       border-radius: 12px;
       padding: 10px 12px;
@@ -135,22 +204,28 @@
       margin-top: 6px;
       background: #fafbfc;
     }
-    textarea:focus, input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
 
     .step-box {
       border-left: 3px solid var(--primary);
       padding-left: 12px;
-      margin: 12px 0;
+      margin: 14px 0;
+      word-break: break-word;
     }
     .step-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .hint { font-size: 12px; color: var(--sub); line-height: 1.5; }
+    .hint { font-size: 12px; color: var(--sub); line-height: 1.55; word-break: break-word; }
 
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255,255,255,0.92);
+      width: 100%;
+      background: rgba(255,255,255,0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid rgba(0,0,0,0.06);
@@ -182,11 +257,11 @@
     .tag.hot { background: #fff3cd; color: #856404; }
     .tag.danger { background: #f8d7da; color: #842029; }
 
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.4);
+      background: rgba(0,0,0,0.45);
       z-index: 300;
       display: flex;
       align-items: flex-end;
@@ -196,14 +271,26 @@
       width: 100%;
       max-height: 85vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: 20px 20px 0 0;
-      padding: 20px 16px calc(24px + var(--safe-bottom));
-      animation: slideUp 0.25s ease;
+      padding: 20px 16px calc(28px + var(--safe-bottom));
     }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
     .modal-header h3 { margin: 0; font-size: 18px; }
-    .close-btn { background: #f0f2f5; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .close-btn {
+      background: #f0f2f5;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -279,12 +366,12 @@
   <div class="card">
     <label style="font-size:13px;font-weight:600;">英文语块</label>
     <input id="inEn" placeholder="如: heavy rain / I'm torn between A and B">
-    
+
     <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">中文意思</label>
     <input id="inCn" placeholder="如: 大雨 / 在A和B之间纠结">
 
     <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">4大分类</label>
-    <select id="inType" style="width:100%;padding:10px;border-radius:12px;border:1px solid #e1e5ea;margin-top:6px;font-size:14px;background:#fafbfc;">
+    <select id="inType">
       <option value="固定搭配">01 固定搭配 (Collocation)</option>
       <option value="短语块">02 短语块 (Phrase)</option>
       <option value="框架块">03 框架块 (Frame/Pattern)</option>
@@ -292,7 +379,7 @@
     </select>
 
     <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">所属场景</label>
-    <select id="inScene" style="width:100%;padding:10px;border-radius:12px;border:1px solid #e1e5ea;margin-top:6px;font-size:14px;background:#fafbfc;">
+    <select id="inScene">
       <option>分享经历</option><option>互动反应</option><option>情绪表达</option>
       <option>个人观点</option><option>日常寒暄</option><option>社交八卦</option>
       <option>兴趣爱好</option><option>工作学习</option><option>求助询问</option>
@@ -332,20 +419,18 @@
 </div>
 
 <script>
-  // 9大高频场景预设
   const SCENES = [
     { name: "分享经历", desc: "日常生活、趣事、讲故事起手铺垫", example: "So here's the thing, I missed my train this morning." },
-    { name: "互动反应", desc: "点头接茬、回应别人的话、自然捧场", example: "Now that you mention it, I do remember seeing an e..." },
+    { name: "互动反应", desc: "点头接茬、回应别人的话、自然捧场", example: "Now that you mention it, I do remember seeing an email." },
     { name: "情绪表达", desc: "高兴、惊讶、失落、崩溃、无奈、释怀", example: "I'm a bit tired tonight, so I might head home early." },
     { name: "个人观点", desc: "讨论、表达同意/不同意、提出建议", example: "If you ask me, pineapple on pizza isn't that bad." },
     { name: "日常寒暄", desc: "打招呼、问候近况、闲聊破冰、礼貌收尾", example: "Hey! Long time no see — what's new with you?" },
     { name: "社交八卦", desc: "聊八卦、开玩笑、调侃、真心夸赞", example: "Come over here — you've got to see this puppy video!" },
-    { name: "兴趣爱好", desc: "追剧、运动、音乐、周末活动与种草", example: "I'm really into pour-over coffee and pottery these d..." },
-    { name: "工作学习", desc: "开会破冰、邮件沟通、对齐进度与复盘", example: "Alright everyone's here — let's get the ball rolling wi..." },
-    { name: "求助询问", desc: "礼貌拜托、问路打听、点单与征求许可", example: "Hey, could you give me a quick hand with these box..." }
+    { name: "兴趣爱好", desc: "追剧、运动、音乐、周末活动与种草", example: "I'm really into pour-over coffee and pottery these days." },
+    { name: "工作学习", desc: "开会破冰、邮件沟通、对齐进度与复盘", example: "Alright everyone's here — let's get the ball rolling." },
+    { name: "求助询问", desc: "礼貌拜托、问路打听、点单与征求许可", example: "Hey, could you give me a quick hand with these boxes?" }
   ];
 
-  // 预置图片中的高价值语块
   const DEFAULT_CHUNKS = [
     { en: "heavy rain", cn: "大雨（不拼 very rain）", type: "固定搭配", scene: "日常寒暄", hint: "窗外瓢泼大雨时", sentence: "We had heavy rain all night." },
     { en: "take medicine", cn: "吃药（不拼 eat medicine）", type: "固定搭配", scene: "情绪表达", hint: "感冒找药时", sentence: "Don't forget to take medicine after lunch." },
@@ -394,12 +479,14 @@
       div.className = 'scene-card';
       div.onclick = () => openSceneModal(s.name);
       div.innerHTML = `
-        <div class="top">
-          <span class="title">${s.name}</span>
-          <span class="count">${count} 组</span>
+        <div>
+          <div class="top">
+            <span class="title">${s.name}</span>
+            <span class="count">${count} 组</span>
+          </div>
+          <div class="desc">${s.desc}</div>
         </div>
-        <div class="desc">${s.desc}</div>
-        <div style="margin-top:8px;font-size:11px;color:#888;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.example}</div>
+        <div class="example">${s.example}</div>
       `;
       grid.appendChild(div);
     });
@@ -412,8 +499,9 @@
     if (!list.length) {
       html += `<p class="hint">该场景暂无语块，去「收语块」添加吧。</p>`;
     } else {
-      list.forEach((c, idx) => {
+      list.forEach((c) => {
         const globalIdx = chunks.indexOf(c);
+        const safeEn = c.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         html += `
           <div class="chunk-item">
             <div class="chunk-en">${c.en}</div>
@@ -422,7 +510,7 @@
             ${c.hint ? `<div class="hint" style="margin-top:4px;">触发画面：${c.hint}</div>` : ''}
             ${c.sentence ? `<div class="hint" style="margin-top:2px;color:#333;">造句：${c.sentence}</div>` : ''}
             <div class="btn-row">
-              <button class="btn btn-outline btn-sm" onclick="speak('${c.en.replace(/'/g,"\\'")}', 0.8)">0.8x 慢速跟读</button>
+              <button class="btn btn-outline btn-sm" onclick="speak('${safeEn}', 0.8)">0.8x 慢速跟读</button>
               <button class="btn btn-sm" onclick="startDailyWith(${globalIdx})">加入今日内化</button>
             </div>
           </div>
@@ -437,9 +525,8 @@
     document.getElementById('modalMask').classList.add('hidden');
   }
 
-  // Web Speech API 0.8x 慢速语音
   function speak(text, rate = 0.8) {
-    if (!window.speechSynthesis) { alert('当前环境不支持语音合成，请用 Safari 打开'); return; }
+    if (!window.speechSynthesis) { alert('当前环境不支持语音合成'); return; }
     window.speechSynthesis.cancel();
     const cleanText = text.replace(/\[.*?\]/g, '').replace(/A and B/g, 'option A and option B');
     const u = new SpeechSynthesisUtterance(cleanText);
@@ -448,7 +535,6 @@
     window.speechSynthesis.speak(u);
   }
 
-  // 加入今日内化
   function startDailyWith(idx) {
     if (!dailyChunks.includes(idx)) dailyChunks.push(idx);
     save();
@@ -457,16 +543,15 @@
     renderLearn();
   }
 
-  // 渲染 3 步内化闭环
   function renderLearn() {
     const card = document.getElementById('learnCard');
     if (!dailyChunks.length) {
-      // 默认随机取 3 个
       dailyChunks = [0, 8, 14];
       save();
     }
     const currentIdx = dailyChunks[0];
     const c = chunks[currentIdx] || chunks[0];
+    const safeEn = c.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     card.innerHTML = `
       <div class="chunk-en">${c.en}</div>
       <div class="chunk-cn">${c.cn}</div>
@@ -486,14 +571,14 @@
         <div class="step-title">Step 2：10秒超短跟读（Mind the Gap）</div>
         <p class="hint">降速到 0.8x 模仿连读和重音（如 put off → pu-toff），把声音和语块焊在一起。</p>
         <div class="btn-row">
-          <button class="btn btn-sm" onclick="speak('${c.en.replace(/'/g,"\\'")}', 0.8)">🔊 0.8x 慢速原声</button>
-          <button class="btn btn-outline btn-sm" onclick="speak('${c.en.replace(/'/g,"\\'")}', 1.0)">🔊 1.0x 常速</button>
+          <button class="btn btn-sm" onclick="speak('${safeEn}', 0.8)">🔊 0.8x 慢速原声</button>
+          <button class="btn btn-outline btn-sm" onclick="speak('${safeEn}', 1.0)">🔊 1.0x 常速</button>
         </div>
       </div>
 
       <div class="step-box">
         <div class="step-title">Step 3：1分钟“换词套娃” + 10分钟微输出</div>
-        <p class="hint">拿到语块立刻换主语/宾语大声造 3 句；通勤/洗漱 10 分钟英文自言自语音频，睡前 3 分钟录音强制用出当天语块。</p>
+        <p class="hint">拿到语块立刻换主语/宾语大声造 3 句；通勤/洗漱 10 分钟英文自言自语，睡前 3 分钟录音强制用出当天语块。</p>
         <div class="btn-row">
           <button class="btn btn-sm" onclick="completeDaily()">✅ 完成今日内化 +1</button>
         </div>
@@ -552,7 +637,6 @@
     if (view === 'home') renderScenes();
   }
 
-  // 初始化
   renderScenes();
   updateHeader();
 </script>
