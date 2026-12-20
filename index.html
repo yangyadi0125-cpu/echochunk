@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EchoChunk">
+  <meta name="theme-color" content="#5b7c99">
+  <title>EchoChunk - 语块学习法</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --primary: #5b7c99;
+      --primary-light: #e8f0f7;
+      --text: #1c1c1e;
+      --sub: #6c757d;
+      --danger: #d9534f;
+      --success: #2e8b57;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 44px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(80px + var(--safe-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 18px; margin: 0; font-weight: 700; color: var(--primary); }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hero {
+      margin: 14px 16px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #5b7c99, #7fa1bd);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(91,124,153,0.25);
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 20px; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.92; line-height: 1.5; }
+
+    .section-title {
+      margin: 18px 16px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .scene-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.03);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .scene-card:active { transform: scale(0.97); }
+    .scene-card .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .scene-card .title { font-size: 15px; font-weight: 700; }
+    .scene-card .count { font-size: 11px; color: var(--sub); background: #f0f2f5; padding: 2px 6px; border-radius: 8px; }
+    .scene-card .desc { font-size: 12px; color: var(--sub); line-height: 1.4; }
+
+    .card {
+      background: var(--card);
+      margin: 0 16px 12px;
+      padding: 16px;
+      border-radius: var(--radius);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .chunk-item {
+      border-bottom: 1px solid #f0f0f0;
+      padding: 12px 0;
+    }
+    .chunk-item:last-child { border-bottom: none; }
+    .chunk-en { font-size: 16px; font-weight: 700; color: var(--text); }
+    .chunk-cn { font-size: 13px; color: var(--sub); margin-top: 2px; }
+    .chunk-scene { font-size: 12px; color: var(--primary); background: var(--primary-light); display: inline-block; padding: 2px 8px; border-radius: 6px; margin-top: 6px; }
+    .btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-outline {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    textarea, input {
+      width: 100%;
+      border: 1px solid #e1e5ea;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-top: 6px;
+      background: #fafbfc;
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+    .step-box {
+      border-left: 3px solid var(--primary);
+      padding-left: 12px;
+      margin: 12px 0;
+    }
+    .step-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .hint { font-size: 12px; color: var(--sub); line-height: 1.5; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + var(--safe-bottom));
+      z-index: 200;
+    }
+    .nav-item {
+      font-size: 11px;
+      color: var(--sub);
+      text-align: center;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2f6;
+      color: var(--sub);
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+    .tag.hot { background: #fff3cd; color: #856404; }
+    .tag.danger { background: #f8d7da; color: #842029; }
+
+    .hidden { display: none; }
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 300;
+      display: flex;
+      align-items: flex-end;
+    }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px calc(24px + var(--safe-bottom));
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; font-size: 18px; }
+    .close-btn { background: #f0f2f5; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>EchoChunk</h1>
+  <span class="badge" id="todayCount">今日已收 0/3</span>
+</header>
+
+<!-- 首页：9大场景 -->
+<div id="view-home">
+  <div class="hero">
+    <h2>语块学习法 · 内化闭环</h2>
+    <p>把英语当乐高门窗模块记。每天 2-3 个语块，按「情绪/社交/职场/日常」建库，告别中式直译。</p>
+  </div>
+
+  <div class="section-title">🎯 9 大高频场景（每场景 30 组）</div>
+  <div class="grid" id="sceneGrid"></div>
+
+  <div class="section-title">💡 筛选黄金标准</div>
+  <div class="card">
+    <p style="margin:0;font-size:13px;color:var(--sub);line-height:1.6;">
+      每个单词你都认识，但凑在一起你绝对想不到这么说。<br>
+      <b>优先攻克高频生活和职场功能句干</b>，越常用越容易形成条件反射。
+    </p>
+    <div>
+      <span class="tag hot">固定搭配</span>
+      <span class="tag hot">短语块</span>
+      <span class="tag hot">框架块</span>
+      <span class="tag hot">整句表达块</span>
+    </div>
+  </div>
+</div>
+
+<!-- 学习/复习闭环 -->
+<div id="view-learn" class="hidden">
+  <div class="section-title">🔥 今日 3 步内化闭环（每天 2-3 个）</div>
+  <div class="card" id="learnCard"></div>
+</div>
+
+<!-- 4周落地计划 -->
+<div id="view-plan" class="hidden">
+  <div class="section-title">⭐ 新手第1个月 4 周落地计划</div>
+  <div class="card">
+    <div class="step-box">
+      <div class="step-title">Week 1 分类建库</div>
+      <p class="hint">建好 4 大生活场景，每天收 2-3 个语块并大声造 3 句。</p>
+    </div>
+    <div class="step-box">
+      <div class="step-title">Week 2 声音绑定</div>
+      <p class="hint">配合 10 秒 0.8x 跟读抓连读，用 The thing is... 等开头句干争取思考时间。</p>
+    </div>
+    <div class="step-box">
+      <div class="step-title">Week 3 每日微输出</div>
+      <p class="hint">每天 10 分钟自言自语 + 睡前 3 分钟录音，强制用出当天语块。</p>
+    </div>
+    <div class="step-box">
+      <div class="step-title">Week 4 复盘重组</div>
+      <p class="hint">挑 1 个日常话题，把本月攒的 20 个语块串成 1 分钟即兴独白。</p>
+    </div>
+  </div>
+
+  <div class="section-title">❌ 避坑提醒（亲踩教训）</div>
+  <div class="card">
+    <p class="hint"><span class="tag danger">贪多狂抄</span> 硬抗遗忘曲线会学到崩溃（Burnout）。跳过死记硬背，直接靠造句和微输出记住它。</p>
+    <p class="hint" style="margin-top:10px;"><span class="tag danger">死磕冷门俚语</span> 优先攻克高频生活和职场功能句干。</p>
+  </div>
+</div>
+
+<!-- 新增语块 -->
+<div id="view-add" class="hidden">
+  <div class="section-title">➕ 收集高价值语块（2-3个/天）</div>
+  <div class="card">
+    <label style="font-size:13px;font-weight:600;">英文语块</label>
+    <input id="inEn" placeholder="如: heavy rain / I'm torn between A and B">
+    
+    <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">中文意思</label>
+    <input id="inCn" placeholder="如: 大雨 / 在A和B之间纠结">
+
+    <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">4大分类</label>
+    <select id="inType" style="width:100%;padding:10px;border-radius:12px;border:1px solid #e1e5ea;margin-top:6px;font-size:14px;background:#fafbfc;">
+      <option value="固定搭配">01 固定搭配 (Collocation)</option>
+      <option value="短语块">02 短语块 (Phrase)</option>
+      <option value="框架块">03 框架块 (Frame/Pattern)</option>
+      <option value="整句表达块">04 整句表达块 (Expression)</option>
+    </select>
+
+    <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">所属场景</label>
+    <select id="inScene" style="width:100%;padding:10px;border-radius:12px;border:1px solid #e1e5ea;margin-top:6px;font-size:14px;background:#fafbfc;">
+      <option>分享经历</option><option>互动反应</option><option>情绪表达</option>
+      <option>个人观点</option><option>日常寒暄</option><option>社交八卦</option>
+      <option>兴趣爱好</option><option>工作学习</option><option>求助询问</option>
+    </select>
+
+    <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">触发画面（情境锚定）</label>
+    <textarea id="inSceneHint" rows="2" placeholder="如：打喷嚏找纸巾时 | 别死背‘寒冷’，直接绑画面"></textarea>
+
+    <label style="font-size:13px;font-weight:600;display:block;margin-top:12px;">个人造句</label>
+    <textarea id="inSentence" rows="2" placeholder="立刻换主语/宾语大声造 1-3 句"></textarea>
+
+    <div class="btn-row">
+      <button class="btn" style="flex:1;" onclick="addChunk()">保存到语块库</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部导航 -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchTab('home', this)">
+    <span class="nav-icon">🏠</span>场景库
+  </div>
+  <div class="nav-item" onclick="switchTab('learn', this)">
+    <span class="nav-icon">🎙️</span>内化闭环
+  </div>
+  <div class="nav-item" onclick="switchTab('add', this)">
+    <span class="nav-icon">➕</span>收语块
+  </div>
+  <div class="nav-item" onclick="switchTab('plan', this)">
+    <span class="nav-icon">📅</span>4周计划
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div id="modalMask" class="modal-mask hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  // 9大高频场景预设
+  const SCENES = [
+    { name: "分享经历", desc: "日常生活、趣事、讲故事起手铺垫", example: "So here's the thing, I missed my train this morning." },
+    { name: "互动反应", desc: "点头接茬、回应别人的话、自然捧场", example: "Now that you mention it, I do remember seeing an e..." },
+    { name: "情绪表达", desc: "高兴、惊讶、失落、崩溃、无奈、释怀", example: "I'm a bit tired tonight, so I might head home early." },
+    { name: "个人观点", desc: "讨论、表达同意/不同意、提出建议", example: "If you ask me, pineapple on pizza isn't that bad." },
+    { name: "日常寒暄", desc: "打招呼、问候近况、闲聊破冰、礼貌收尾", example: "Hey! Long time no see — what's new with you?" },
+    { name: "社交八卦", desc: "聊八卦、开玩笑、调侃、真心夸赞", example: "Come over here — you've got to see this puppy video!" },
+    { name: "兴趣爱好", desc: "追剧、运动、音乐、周末活动与种草", example: "I'm really into pour-over coffee and pottery these d..." },
+    { name: "工作学习", desc: "开会破冰、邮件沟通、对齐进度与复盘", example: "Alright everyone's here — let's get the ball rolling wi..." },
+    { name: "求助询问", desc: "礼貌拜托、问路打听、点单与征求许可", example: "Hey, could you give me a quick hand with these box..." }
+  ];
+
+  // 预置图片中的高价值语块
+  const DEFAULT_CHUNKS = [
+    { en: "heavy rain", cn: "大雨（不拼 very rain）", type: "固定搭配", scene: "日常寒暄", hint: "窗外瓢泼大雨时", sentence: "We had heavy rain all night." },
+    { en: "take medicine", cn: "吃药（不拼 eat medicine）", type: "固定搭配", scene: "情绪表达", hint: "感冒找药时", sentence: "Don't forget to take medicine after lunch." },
+    { en: "get your money's worth", cn: "这钱花得值", type: "固定搭配", scene: "兴趣爱好", hint: "买贵价门票/自助餐时", sentence: "We stayed till closing to get our money's worth." },
+    { en: "end up doing...", cn: "结果变成...", type: "短语块", scene: "分享经历", hint: "计划赶不上变化时", sentence: "We ended up ordering takeout again." },
+    { en: "figure out", cn: "搞清楚/弄明白", type: "短语块", scene: "工作学习", hint: "卡在难题终于想通时", sentence: "I can't figure out why it's not working." },
+    { en: "run a bit behind", cn: "晚点/迟到", type: "短语块", scene: "日常寒暄", hint: "开会/约会可能迟到时发消息", sentence: "Sorry, I'm running a bit behind schedule." },
+    { en: "in the long run", cn: "长远来看", type: "短语块", scene: "个人观点", hint: "权衡眼前与未来时", sentence: "Investing in good shoes pays off in the long run." },
+    { en: "The thing is, [核心解释]...", cn: "问题是...", type: "框架块", scene: "互动反应", hint: "争取思考时间、转折解释时", sentence: "The thing is, I forgot to bring my charger." },
+    { en: "I'm torn between A and B", cn: "在A和B之间纠结", type: "框架块", scene: "个人观点", hint: "点餐/选offer纠结时", sentence: "I'm torn between coffee and milk tea." },
+    { en: "It takes [时间] to [做某事]", cn: "做某事需要多久", type: "框架块", scene: "工作学习", hint: "评估耗时/解释流程时", sentence: "It takes about 20 minutes to get there." },
+    { en: "It's on me.", cn: "我请客", type: "整句表达块", scene: "社交八卦", hint: "结账抢单时", sentence: "Put your wallet away, it's on me." },
+    { en: "I'll give you a bell.", cn: "给你打电话", type: "整句表达块", scene: "日常寒暄", hint: "告别约下次联系时", sentence: "I'll give you a bell when I get home." },
+    { en: "Rest assured", cn: "放心吧", type: "整句表达块", scene: "求助询问", hint: "安抚对方时", sentence: "Rest assured, I'll handle it today." },
+    { en: "Speaking of which...", cn: "说到这个...", type: "整句表达块", scene: "分享经历", hint: "顺着话题联想到新事时", sentence: "Speaking of which, did you see the new café?" },
+    { en: "So here's the thing...", cn: "事情是这样的...", type: "整句表达块", scene: "分享经历", hint: "讲故事起手缓冲", sentence: "So here's the thing, I missed my train this morning." },
+    { en: "You won't believe what happened...", cn: "你绝对想不到发生了什么...", type: "整句表达块", scene: "分享经历", hint: "抛出离谱经历前", sentence: "You won't believe what happened on my way to work." },
+    { en: "It all started when...", cn: "一切都要从...说起", type: "整句表达块", scene: "分享经历", hint: "长篇故事开头", sentence: "It all started when I picked up a secondhand camera." },
+    { en: "Funny story, actually —", cn: "说起来还挺好笑的——", type: "整句表达块", scene: "社交八卦", hint: "自嘲/分享囧事", sentence: "Funny story, actually — I walked into the wrong classroom." },
+    { en: "Long story short, ...", cn: "长话短说/结果就是...", type: "整句表达块", scene: "分享经历", hint: "省略过程直接给结局", sentence: "Long story short, we missed the ferry." },
+    { en: "Looking back, ...", cn: "现在回想起来...", type: "整句表达块", scene: "情绪表达", hint: "复盘感慨时", sentence: "Looking back, moving to a new city was the best decision." },
+    { en: "What's new with you?", cn: "你最近有什么新鲜事吗？", type: "整句表达块", scene: "日常寒暄", hint: "久别重逢寒暄", sentence: "Hey! Long time no see — what's new with you?" },
+    { en: "Now that you mention it, ...", cn: "你这么一提，我倒想起来了...", type: "整句表达块", scene: "互动反应", hint: "被提醒后接话", sentence: "Now that you mention it, I do remember seeing an email." }
+  ];
+
+  let chunks = JSON.parse(localStorage.getItem('echo_chunks') || 'null') || DEFAULT_CHUNKS;
+  let todayDone = parseInt(localStorage.getItem('echo_today_done') || '0', 10);
+  let dailyChunks = JSON.parse(localStorage.getItem('echo_daily_chunks') || '[]');
+
+  function save() {
+    localStorage.setItem('echo_chunks', JSON.stringify(chunks));
+    localStorage.setItem('echo_today_done', todayDone);
+    localStorage.setItem('echo_daily_chunks', JSON.stringify(dailyChunks));
+  }
+
+  function updateHeader() {
+    document.getElementById('todayCount').textContent = `今日已收 ${Math.min(todayDone, 3)}/3`;
+  }
+
+  function renderScenes() {
+    const grid = document.getElementById('sceneGrid');
+    grid.innerHTML = '';
+    SCENES.forEach(s => {
+      const count = chunks.filter(c => c.scene === s.name).length;
+      const div = document.createElement('div');
+      div.className = 'scene-card';
+      div.onclick = () => openSceneModal(s.name);
+      div.innerHTML = `
+        <div class="top">
+          <span class="title">${s.name}</span>
+          <span class="count">${count} 组</span>
+        </div>
+        <div class="desc">${s.desc}</div>
+        <div style="margin-top:8px;font-size:11px;color:#888;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.example}</div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function openSceneModal(sceneName) {
+    const list = chunks.filter(c => c.scene === sceneName);
+    const modal = document.getElementById('modalContent');
+    let html = `<div class="modal-header"><h3>${sceneName}</h3><button class="close-btn" onclick="closeModal()">✕</button></div>`;
+    if (!list.length) {
+      html += `<p class="hint">该场景暂无语块，去「收语块」添加吧。</p>`;
+    } else {
+      list.forEach((c, idx) => {
+        const globalIdx = chunks.indexOf(c);
+        html += `
+          <div class="chunk-item">
+            <div class="chunk-en">${c.en}</div>
+            <div class="chunk-cn">${c.cn}</div>
+            <div class="chunk-scene">${c.type}</div>
+            ${c.hint ? `<div class="hint" style="margin-top:4px;">触发画面：${c.hint}</div>` : ''}
+            ${c.sentence ? `<div class="hint" style="margin-top:2px;color:#333;">造句：${c.sentence}</div>` : ''}
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm" onclick="speak('${c.en.replace(/'/g,"\\'")}', 0.8)">0.8x 慢速跟读</button>
+              <button class="btn btn-sm" onclick="startDailyWith(${globalIdx})">加入今日内化</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+    modal.innerHTML = html;
+    document.getElementById('modalMask').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('modalMask').classList.add('hidden');
+  }
+
+  // Web Speech API 0.8x 慢速语音
+  function speak(text, rate = 0.8) {
+    if (!window.speechSynthesis) { alert('当前环境不支持语音合成，请用 Safari 打开'); return; }
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/\[.*?\]/g, '').replace(/A and B/g, 'option A and option B');
+    const u = new SpeechSynthesisUtterance(cleanText);
+    u.lang = 'en-US';
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  }
+
+  // 加入今日内化
+  function startDailyWith(idx) {
+    if (!dailyChunks.includes(idx)) dailyChunks.push(idx);
+    save();
+    closeModal();
+    switchTab('learn', document.querySelectorAll('.nav-item')[1]);
+    renderLearn();
+  }
+
+  // 渲染 3 步内化闭环
+  function renderLearn() {
+    const card = document.getElementById('learnCard');
+    if (!dailyChunks.length) {
+      // 默认随机取 3 个
+      dailyChunks = [0, 8, 14];
+      save();
+    }
+    const currentIdx = dailyChunks[0];
+    const c = chunks[currentIdx] || chunks[0];
+    card.innerHTML = `
+      <div class="chunk-en">${c.en}</div>
+      <div class="chunk-cn">${c.cn}</div>
+      <div style="margin:6px 0;"><span class="tag hot">${c.type}</span><span class="tag">${c.scene}</span></div>
+
+      <div class="step-box">
+        <div class="step-title">Step 1：场景建库 + 情境锚定</div>
+        <p class="hint">别按 A-Z 字母排！按「情绪/社交/职场/日常」建表。<br>格式：[英文语块] + [触发画面] + [个人造句]</p>
+        <input id="stepHint" value="${c.hint || ''}" placeholder="输入触发画面，如：打喷嚏找纸巾时">
+        <textarea id="stepSentence" rows="2" placeholder="换主语/宾语大声造 3 句">${c.sentence || ''}</textarea>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" onclick="saveStep1(${currentIdx})">保存锚定与造句</button>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title">Step 2：10秒超短跟读（Mind the Gap）</div>
+        <p class="hint">降速到 0.8x 模仿连读和重音（如 put off → pu-toff），把声音和语块焊在一起。</p>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="speak('${c.en.replace(/'/g,"\\'")}', 0.8)">🔊 0.8x 慢速原声</button>
+          <button class="btn btn-outline btn-sm" onclick="speak('${c.en.replace(/'/g,"\\'")}', 1.0)">🔊 1.0x 常速</button>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title">Step 3：1分钟“换词套娃” + 10分钟微输出</div>
+        <p class="hint">拿到语块立刻换主语/宾语大声造 3 句；通勤/洗漱 10 分钟英文自言自语音频，睡前 3 分钟录音强制用出当天语块。</p>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="completeDaily()">✅ 完成今日内化 +1</button>
+        </div>
+      </div>
+    `;
+    updateHeader();
+  }
+
+  function saveStep1(idx) {
+    chunks[idx].hint = document.getElementById('stepHint').value;
+    chunks[idx].sentence = document.getElementById('stepSentence').value;
+    save();
+    alert('已绑定触发画面和个人造句！');
+  }
+
+  function completeDaily() {
+    todayDone++;
+    if (dailyChunks.length > 1) dailyChunks.shift();
+    else dailyChunks = [];
+    save();
+    updateHeader();
+    renderLearn();
+  }
+
+  function addChunk() {
+    const en = document.getElementById('inEn').value.trim();
+    const cn = document.getElementById('inCn').value.trim();
+    if (!en || !cn) { alert('请填写英文语块和中文意思'); return; }
+    chunks.unshift({
+      en, cn,
+      type: document.getElementById('inType').value,
+      scene: document.getElementById('inScene').value,
+      hint: document.getElementById('inSceneHint').value.trim(),
+      sentence: document.getElementById('inSentence').value.trim()
+    });
+    todayDone++;
+    save();
+    renderScenes();
+    updateHeader();
+    document.getElementById('inEn').value = '';
+    document.getElementById('inCn').value = '';
+    document.getElementById('inSceneHint').value = '';
+    document.getElementById('inSentence').value = '';
+    alert('已收入语块库！');
+    switchTab('home', document.querySelectorAll('.nav-item')[0]);
+  }
+
+  function switchTab(view, el) {
+    ['home', 'learn', 'add', 'plan'].forEach(v => {
+      document.getElementById('view-' + v).classList.add('hidden');
+    });
+    document.getElementById('view-' + view).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (view === 'learn') renderLearn();
+    if (view === 'home') renderScenes();
+  }
+
+  // 初始化
+  renderScenes();
+  updateHeader();
+</script>
+</body>
+</html>
